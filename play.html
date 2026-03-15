@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toy Sprint — Play</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/game.css">
+  <style>
+    body {
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+    /* Navbar compact for game page */
+    .navbar {
+      padding: 10px 24px;
+      background: rgba(15, 15, 26, 0.92);
+    }
+    .nav-logo { font-size: 1.2rem; }
+    .game-wrapper { height: calc(100vh - 52px); margin-top: 52px; }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <a href="index.html" class="nav-logo">� Toy Sprint</a>
+    <div class="nav-hamburger" onclick="document.querySelector('.nav-links').classList.toggle('open')">
+      <span></span><span></span><span></span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="play.html" class="active">Play Game</a></li>
+    </ul>
+    <a href="play.html" class="nav-play-btn" style="opacity:0.5;pointer-events:none;">Playing...</a>
+  </nav>
+
+  <!-- Game -->
+  <div class="game-wrapper">
+    <div class="factory" id="factory">
+      <div class="stars" id="stars"></div>
+
+      <div class="chimney">
+        <div class="smoke"></div><div class="smoke"></div><div class="smoke"></div>
+        <div class="chimney-base"></div>
+      </div>
+
+      <div class="gear gear-1"></div>
+      <div class="gear gear-2"></div>
+      <div class="gear gear-3"></div>
+      <div class="pipe pipe-1"></div>
+      <div class="pipe pipe-2"></div>
+
+      <div class="game-header">
+        <h1>� Toy Sprint</h1>
+        <p>Catch the toys before they escape!</p>
+      </div>
+
+      <!-- HUD -->
+      <div class="hud">
+        <div class="hud-card">
+          <span class="hud-icon">🏆</span>
+          <div class="hud-info">
+            <span class="hud-label">Points</span>
+            <span class="hud-value" id="moneyVal">0</span>
+          </div>
+        </div>
+        <div class="hud-card">
+          <span class="hud-icon">⭐</span>
+          <div class="hud-info">
+            <span class="hud-label">Score</span>
+            <span class="hud-value" id="scoreVal">0</span>
+          </div>
+        </div>
+        <div class="hud-card">
+          <span class="hud-icon">❤️</span>
+          <div class="hud-info">
+            <span class="hud-label">Lives</span>
+            <span class="hud-value" id="livesVal">5</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Combo / Level -->
+      <div class="combo-bar-wrap">
+        <div class="level-badge">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="level-label">Level</span>
+              <span class="level-value" id="levelVal">1</span>
+            </div>
+            <span class="level-name" id="levelName" style="color:var(--green);">Very Slow</span>
+            <div class="level-progress-wrap" id="levelProgressWrap">
+              <div class="level-progress-outer">
+                <div class="level-progress-inner" id="levelProgressBar"></div>
+              </div>
+              <div class="level-progress-label">
+                <span id="levelProgressText">0 / 100 pts</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <span class="combo-label" id="comboLabel">Combo x1</span>
+        <div class="combo-bar-outer">
+          <div class="combo-bar-inner" id="comboBar"></div>
+        </div>
+      </div>
+
+      <!-- Decorative Machines -->
+      <div class="machines-row">
+        <div class="machine-deco m-bear" id="mach-bear"><div class="m-light"></div><span class="m-icon">🧸</span><span class="m-name">Bear</span></div>
+        <div class="machine-deco m-car" id="mach-car"><div class="m-light"></div><span class="m-icon">🚗</span><span class="m-name">Car</span></div>
+        <div class="machine-deco m-rocket" id="mach-rocket"><div class="m-light"></div><span class="m-icon">🚀</span><span class="m-name">Rocket</span></div>
+        <div class="machine-deco m-duck" id="mach-duck"><div class="m-light"></div><span class="m-icon">🦆</span><span class="m-name">Duck</span></div>
+        <div class="machine-deco m-robot" id="mach-robot"><div class="m-light"></div><span class="m-icon">🤖</span><span class="m-name">Robot</span></div>
+      </div>
+
+      <!-- Conveyor -->
+      <div class="conveyor-area" id="conveyorArea">
+        <div class="warning-stripe"></div>
+        <div class="conveyor-belt"><div class="belt-stripes" id="beltStripes"></div></div>
+        <div class="conveyor-wheel wheel-left"></div>
+        <div class="conveyor-wheel wheel-right"></div>
+        <div class="conveyor-leg leg-1"></div>
+        <div class="conveyor-leg leg-2"></div>
+        <div class="conveyor-leg leg-3"></div>
+        <div class="conveyor-leg leg-4"></div>
+      </div>
+      <div class="floor"></div>
+
+      <!-- Music Toggle -->
+      <div class="music-toggle" id="musicToggle" onclick="toggleMusic()">
+        <span class="mt-icon">🎵</span>
+        <span class="mt-label" id="mtLabel">Music OFF</span>
+        <div class="mt-bars">
+          <div class="mt-bar" style="height:4px"></div>
+          <div class="mt-bar" style="height:8px"></div>
+          <div class="mt-bar" style="height:6px"></div>
+          <div class="mt-bar" style="height:10px"></div>
+          <div class="mt-bar" style="height:5px"></div>
+        </div>
+      </div>
+
+      <!-- Start Overlay -->
+      <div class="start-overlay" id="startOverlay">
+        <h2>� Toy Sprint</h2>
+        <p class="start-subtitle">Toys are rolling off the belt — click them to earn points before they escape!</p>
+        <div class="rules">
+          <div class="rule-card">
+            <div class="rule-icon">🧸</div>
+            <div class="rule-text">Click toys!</div>
+            <div class="rule-val" style="color:var(--yellow)">2–10 pts</div>
+          </div>
+          <div class="rule-card">
+            <div class="rule-icon">✨</div>
+            <div class="rule-text">Golden Toy</div>
+            <div class="rule-val" style="color:var(--yellow)">25+ pts</div>
+          </div>
+          <div class="rule-card">
+            <div class="rule-icon">💣</div>
+            <div class="rule-text">Avoid Bombs</div>
+            <div class="rule-val" style="color:var(--red)">-1 Life!</div>
+          </div>
+        </div>
+        <p class="start-subtitle" style="margin-top:4px;font-size:0.8rem;color:rgba(255,255,255,0.35);">
+          5 Levels: Very Slow → Slow → Medium → Fast → Very Fast
+        </p>
+        <button class="play-btn" onclick="startGame()">Start Game</button>
+      </div>
+
+      <!-- Game Over -->
+      <div class="overlay" id="gameOverOverlay">
+        <h2>Game Over!</h2>
+        <div class="final-score" id="finalScore"></div>
+        <div class="final-money" id="finalMoney"></div>
+        <button class="play-btn" onclick="startGame()">Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

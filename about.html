@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toy Sprint — About</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ── About page styles ── */
+    .about-hero {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 60px 24px 20px;
+    }
+
+    .about-hero .hero-emoji {
+      font-size: 3rem;
+      display: block;
+      margin-bottom: 8px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* ── Instruction cards ── */
+    .instructions {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 24px 40px;
+    }
+
+    .instruction-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 24px;
+      margin-bottom: 32px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 20px;
+      padding: 28px;
+      transition: transform 0.2s;
+    }
+
+    .instruction-step:hover {
+      transform: translateX(6px);
+    }
+
+    .step-number {
+      flex-shrink: 0;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Baloo 2', cursive;
+      font-weight: 800;
+      font-size: 1.3rem;
+      color: #fff;
+    }
+
+    .step-content h3 {
+      font-family: 'Baloo 2', cursive;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .step-content p {
+      color: rgba(255,255,255,0.45);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    /* ── Scoring table ── */
+    .scoring-section {
+      position: relative;
+      z-index: 1;
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 0 24px 60px;
+    }
+
+    .score-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: rgba(255,255,255,0.03);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .score-table th {
+      font-family: 'Baloo 2', cursive;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.5);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 14px 20px;
+      text-align: left;
+      background: rgba(255,255,255,0.03);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .score-table td {
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      color: rgba(255,255,255,0.6);
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+    }
+
+    .score-table tr:last-child td { border-bottom: none; }
+
+    .score-table .emoji-cell { font-size: 1.3rem; }
+
+    /* ── Levels ── */
+    .levels-grid {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 24px 60px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 16px;
+    }
+
+    .level-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 16px;
+      padding: 24px 16px;
+      text-align: center;
+      transition: transform 0.2s;
+    }
+
+    .level-card:hover { transform: translateY(-4px); }
+
+    .level-card .lv-num {
+      font-family: 'Baloo 2', cursive;
+      font-weight: 800;
+      font-size: 2rem;
+      line-height: 1;
+    }
+
+    .level-card .lv-name {
+      font-family: 'Baloo 2', cursive;
+      font-weight: 700;
+      font-size: 1rem;
+      margin-top: 6px;
+    }
+
+    .level-card .lv-desc {
+      color: rgba(255,255,255,0.35);
+      font-size: 0.8rem;
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    /* ── Tech stack ── */
+    .tech-section {
+      position: relative;
+      z-index: 1;
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 0 24px 60px;
+    }
+
+    .tech-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .tech-tag {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 50px;
+      padding: 10px 24px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.6);
+      transition: all 0.2s;
+    }
+
+    .tech-tag:hover {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+    }
+
+    /* ── CTA ── */
+    .about-cta {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 20px 24px 80px;
+    }
+
+    .about-cta h2 {
+      font-family: 'Baloo 2', cursive;
+      font-weight: 800;
+      font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+      color: #fff;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Starfield -->
+  <div class="starfield" id="starfield"></div>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <a href="index.html" class="nav-logo">� Toy Sprint</a>
+    <div class="nav-hamburger" onclick="document.querySelector('.nav-links').classList.toggle('open')">
+      <span></span><span></span><span></span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html" class="active">About</a></li>
+      <li><a href="play.html">Play Game</a></li>
+    </ul>
+    <a href="play.html" class="nav-play-btn">▶ Play Now</a>
+  </nav>
+
+  <div class="page-content">
+
+    <!-- Hero -->
+    <section class="about-hero">
+      <span class="hero-emoji">🏭</span>
+      <h1 class="section-title">How to Play</h1>
+      <p class="section-subtitle">Everything you need to know about becoming the ultimate toy catcher.</p>
+    </section>
+
+    <!-- Step-by-step instructions -->
+    <section class="instructions">
+      <div class="instruction-step">
+        <div class="step-number" style="background:var(--green);">1</div>
+        <div class="step-content">
+          <h3>Click the Toys</h3>
+          <p>Toys roll across a conveyor belt from left to right. Click on them before they leave the screen to earn points. Each toy type has a different base value — robots are worth the most!</p>
+        </div>
+      </div>
+      <div class="instruction-step">
+        <div class="step-number" style="background:var(--yellow);color:var(--dark);">2</div>
+        <div class="step-content">
+          <h3>Build Combos</h3>
+          <p>Capture toys quickly in succession to build a combo multiplier (up to x10). Your combo resets after 2.5 seconds of inactivity or when you click a bomb, so stay focused!</p>
+        </div>
+      </div>
+      <div class="instruction-step">
+        <div class="step-number" style="background:var(--yellow);color:var(--dark);">3</div>
+        <div class="step-content">
+          <h3>Catch Golden Toys</h3>
+          <p>Rare golden toys glow brightly and are worth 25+ base points. Combined with a high combo multiplier, these can give massive score boosts!</p>
+        </div>
+      </div>
+      <div class="instruction-step">
+        <div class="step-number" style="background:var(--red);">4</div>
+        <div class="step-content">
+          <h3>Avoid Bombs</h3>
+          <p>Bombs appear on the belt with a red pulsing glow. Clicking one costs you a life and resets your combo. Letting a bomb pass off-screen is safe — only toys cost lives if missed.</p>
+        </div>
+      </div>
+      <div class="instruction-step">
+        <div class="step-number" style="background:var(--purple);">5</div>
+        <div class="step-content">
+          <h3>Level Up</h3>
+          <p>Score enough points and you'll advance through 5 difficulty levels. The belt speeds up, toys spawn faster, and bombs become more frequent. Can you survive Very Fast?</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scoring -->
+    <section class="scoring-section">
+      <h2 class="section-title">Scoring</h2>
+      <p class="section-subtitle">Each toy type has a different base value. Multiply it with combos for big numbers!</p>
+      <table class="score-table">
+        <thead>
+          <tr>
+            <th>Toy</th>
+            <th>Name</th>
+            <th>Base Value</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="emoji-cell">🦆</td>
+            <td>Duck</td>
+            <td style="color:var(--yellow);">2 pts</td>
+          </tr>
+          <tr>
+            <td class="emoji-cell">🧸</td>
+            <td>Bear</td>
+            <td style="color:var(--yellow);">3 pts</td>
+          </tr>
+          <tr>
+            <td class="emoji-cell">🚗</td>
+            <td>Car</td>
+            <td style="color:var(--yellow);">5 pts</td>
+          </tr>
+          <tr>
+            <td class="emoji-cell">🚀</td>
+            <td>Rocket</td>
+            <td style="color:var(--yellow);">8 pts</td>
+          </tr>
+          <tr>
+            <td class="emoji-cell">🤖</td>
+            <td>Robot</td>
+            <td style="color:var(--yellow);">10 pts</td>
+          </tr>
+          <tr>
+            <td class="emoji-cell">✨</td>
+            <td>Golden (any)</td>
+            <td style="color:var(--yellow);">25–39 pts</td>
+          </tr>
+          <tr>
+            <td class="emoji-cell">💣</td>
+            <td>Bomb</td>
+            <td style="color:var(--red);">-1 Life</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Levels -->
+    <section>
+      <h2 class="section-title">Difficulty Levels</h2>
+      <p class="section-subtitle">Progress through all 5 levels by scoring points.</p>
+      <div class="levels-grid">
+        <div class="level-card">
+          <div class="lv-num" style="color:var(--green);">1</div>
+          <div class="lv-name" style="color:var(--green);">Very Slow</div>
+          <div class="lv-desc">0 – 80 pts<br>Gentle start</div>
+        </div>
+        <div class="level-card">
+          <div class="lv-num" style="color:var(--blue);">2</div>
+          <div class="lv-name" style="color:var(--blue);">Slow</div>
+          <div class="lv-desc">80 – 200 pts<br>Picking up pace</div>
+        </div>
+        <div class="level-card">
+          <div class="lv-num" style="color:var(--yellow);">3</div>
+          <div class="lv-name" style="color:var(--yellow);">Medium</div>
+          <div class="lv-desc">200 – 400 pts<br>Things get real</div>
+        </div>
+        <div class="level-card">
+          <div class="lv-num" style="color:var(--orange);">4</div>
+          <div class="lv-name" style="color:var(--orange);">Fast</div>
+          <div class="lv-desc">400 – 700 pts<br>High intensity</div>
+        </div>
+        <div class="level-card">
+          <div class="lv-num" style="color:var(--red);">5</div>
+          <div class="lv-name" style="color:var(--red);">Very Fast</div>
+          <div class="lv-desc">700+ pts<br>Maximum chaos!</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tech Stack -->
+    <section class="tech-section">
+      <h2 class="section-title">Built With</h2>
+      <p class="section-subtitle">No frameworks, no dependencies — just vanilla web technologies.</p>
+      <div class="tech-list">
+        <span class="tech-tag">HTML5</span>
+        <span class="tech-tag">CSS3 Animations</span>
+        <span class="tech-tag">Vanilla JavaScript</span>
+        <span class="tech-tag">Web Audio API</span>
+        <span class="tech-tag">requestAnimationFrame</span>
+        <span class="tech-tag">CSS Grid & Flexbox</span>
+        <span class="tech-tag">Responsive Design</span>
+        <span class="tech-tag">Google Fonts</span>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="about-cta">
+      <h2>Ready to Try It Out?</h2>
+      <a href="play.html" class="btn-primary">▶ Play Now</a>
+    </section>
+
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>� Toy Sprint &copy; 2026 &mdash; Built with ❤️ for Dad's little champ</p>
+  </footer>
+
+  <script>
+    const sf = document.getElementById('starfield');
+    for (let i = 0; i < 80; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      s.style.left = Math.random()*100+'%';
+      s.style.top = Math.random()*100+'%';
+      s.style.animationDelay = Math.random()*3+'s';
+      s.style.width = s.style.height = (1+Math.random()*2.5)+'px';
+      sf.appendChild(s);
+    }
+  </script>
+</body>
+</html>

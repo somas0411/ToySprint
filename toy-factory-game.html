@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toy Factory - Capture Game</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #E8453C;
+    --yellow: #FFD23F;
+    --blue: #3A86FF;
+    --green: #2EC4B6;
+    --pink: #FF6B9D;
+    --purple: #9B5DE5;
+    --orange: #FF8C42;
+    --dark: #1A1A2E;
+    --darker: #0F0F1A;
+    --light: #FFF8F0;
+    --conveyor: #4A4A5A;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--darker);
+    font-family: 'Fredoka', sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    user-select: none;
+    cursor: crosshair;
+  }
+
+  .factory {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, #1e1e35 0%, #2a2a45 40%, #222236 100%);
+  }
+
+  /* ── Stars ── */
+  .stars { position: absolute; top: 0; left: 0; width: 100%; height: 40%; pointer-events: none; z-index: 0; }
+  .star {
+    position: absolute;
+    width: 3px; height: 3px;
+    background: #fff;
+    border-radius: 50%;
+    animation: twinkle 2s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle { 0% { opacity: 0.2; } 100% { opacity: 1; } }
+
+  /* ── Header ── */
+  .header {
+    position: absolute;
+    top: 12px; left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    text-align: center;
+  }
+  .header h1 {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(1.8rem, 4.5vw, 3rem);
+    font-weight: 800;
+    color: var(--yellow);
+    text-shadow: 3px 3px 0 var(--red), 6px 6px 0 rgba(0,0,0,0.3);
+    letter-spacing: 2px;
+  }
+  .header p {
+    color: rgba(255,255,255,0.45);
+    font-size: clamp(0.7rem, 1.5vw, 0.9rem);
+    margin-top: -2px;
+  }
+
+  /* ── HUD ── */
+  .hud {
+    position: absolute;
+    top: 16px; left: 20px;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .hud-card {
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 150px;
+  }
+  .hud-icon { font-size: 1.5rem; }
+  .hud-info { display: flex; flex-direction: column; }
+  .hud-label { color: rgba(255,255,255,0.4); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; }
+  .hud-value {
+    font-family: 'Baloo 2', cursive;
+    font-weight: 800;
+    font-size: 1.4rem;
+    line-height: 1;
+  }
+  #moneyVal { color: var(--yellow); }
+  #scoreVal { color: var(--green); }
+  #comboVal { color: var(--pink); }
+  #livesVal { color: var(--red); }
+
+  /* ── Combo bar ── */
+  .combo-bar-wrap {
+    position: absolute;
+    top: 16px; right: 20px;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+  .combo-label {
+    font-family: 'Baloo 2', cursive;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--pink);
+    text-shadow: 0 2px 6px rgba(255,107,157,0.4);
+  }
+  .combo-bar-outer {
+    width: 140px;
+    height: 10px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .combo-bar-inner {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--pink), var(--purple));
+    border-radius: 5px;
+    transition: width 0.15s;
+  }
+  .level-badge {
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .level-label { color: rgba(255,255,255,0.4); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; }
+  .level-value {
+    font-family: 'Baloo 2', cursive;
+    font-weight: 800;
+    font-size: 1.3rem;
+    color: var(--purple);
+  }
+
+  /* ── Gears ── */
+  .gear {
+    position: absolute;
+    border: 5px solid rgba(255,255,255,0.06);
+    border-radius: 50%;
+    animation: spin-gear 8s linear infinite;
+    z-index: 1;
+  }
+  .gear-1 { width: 80px; height: 80px; top: 25%; left: 3%; }
+  .gear-2 { width: 50px; height: 50px; top: 30%; left: 7.5%; animation-direction: reverse; animation-duration: 5s; }
+  .gear-3 { width: 100px; height: 100px; top: 15%; right: 4%; animation-duration: 12s; }
+  @keyframes spin-gear { to { transform: rotate(360deg); } }
+
+  /* ── Pipes ── */
+  .pipe {
+    position: absolute;
+    width: 28px;
+    background: linear-gradient(90deg, #555, #777, #555);
+    border-radius: 4px;
+    z-index: 2;
+  }
+  .pipe::before {
+    content: '';
+    position: absolute;
+    width: 36px; height: 12px;
+    background: linear-gradient(90deg, #444, #666, #444);
+    border-radius: 3px;
+    left: -4px;
+  }
+  .pipe-1 { left: 8%; top: 20%; height: 200px; }
+  .pipe-1::before { bottom: 0; }
+  .pipe-2 { right: 6%; top: 10%; height: 260px; }
+  .pipe-2::before { top: 0; }
+
+  /* ── Chimney ── */
+  .chimney { position: absolute; top: 6%; left: 50%; transform: translateX(-50%); z-index: 2; }
+  .chimney-base {
+    width: 40px; height: 80px;
+    background: linear-gradient(90deg, #555, #777, #555);
+    border-radius: 4px 4px 0 0;
+    margin: 0 auto;
+  }
+  .smoke {
+    position: absolute;
+    width: 20px; height: 20px;
+    background: rgba(200,200,200,0.12);
+    border-radius: 50%;
+    animation: smoke-rise 3s ease-out infinite;
+  }
+  .smoke:nth-child(2) { animation-delay: 1s; left: 10px; }
+  .smoke:nth-child(3) { animation-delay: 2s; left: -5px; }
+  @keyframes smoke-rise {
+    0% { opacity: 0.5; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-120px) scale(3); }
+  }
+
+  /* ── Machines (decorative) ── */
+  .machines-row {
+    position: absolute;
+    bottom: 210px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    gap: clamp(24px, 6vw, 90px);
+    z-index: 10;
+    pointer-events: none;
+  }
+  .machine-deco {
+    width: clamp(60px, 10vw, 110px);
+    height: clamp(80px, 14vw, 150px);
+    border-radius: 16px 16px 6px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4), inset 0 2px 0 rgba(255,255,255,0.12), inset 0 -4px 0 rgba(0,0,0,0.2);
+    position: relative;
+  }
+  .machine-deco .m-icon { font-size: clamp(1.5rem, 4vw, 2.8rem); filter: drop-shadow(0 3px 6px rgba(0,0,0,0.3)); }
+  .machine-deco .m-name {
+    font-family: 'Baloo 2', cursive;
+    font-weight: 700;
+    font-size: clamp(0.5rem, 1.2vw, 0.8rem);
+    color: #fff;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+  }
+  .m-light {
+    position: absolute;
+    top: 8px; left: 8px;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #2ecc71;
+    box-shadow: 0 0 6px #2ecc71;
+    animation: pulse-light 2s ease-in-out infinite;
+  }
+  @keyframes pulse-light { 0%,100% { opacity: 0.5; } 50% { opacity: 1; } }
+
+  .m-bear { background: linear-gradient(135deg, #c0392b, var(--red)); }
+  .m-car { background: linear-gradient(135deg, #2980b9, var(--blue)); }
+  .m-rocket { background: linear-gradient(135deg, #8e44ad, var(--purple)); }
+  .m-duck { background: linear-gradient(135deg, #d4a017, var(--yellow)); }
+  .m-robot { background: linear-gradient(135deg, #1a9d8b, var(--green)); }
+
+  /* Machine "drop" animation */
+  .machine-deco.dropping .m-icon {
+    animation: machine-drop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes machine-drop {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.3) rotate(-10deg); }
+    100% { transform: scale(1) rotate(0); }
+  }
+
+  /* ── Conveyor Belt ── */
+  .conveyor-area {
+    position: absolute;
+    bottom: 0; width: 100%;
+    height: 200px;
+    z-index: 5;
+  }
+  .conveyor-belt {
+    position: absolute;
+    bottom: 60px; left: -5%;
+    width: 110%; height: 55px;
+    background: var(--conveyor);
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.5), inset 0 2px 0 rgba(255,255,255,0.04);
+  }
+  .belt-stripes {
+    position: absolute;
+    width: 200%; height: 100%;
+    display: flex;
+    animation: belt-move 2s linear infinite;
+  }
+  .belt-stripe {
+    width: 40px; height: 100%;
+    flex-shrink: 0;
+    border-right: 3px solid rgba(255,255,255,0.05);
+  }
+  @keyframes belt-move { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  .conveyor-leg {
+    position: absolute;
+    bottom: 14px;
+    width: 18px; height: 55px;
+    background: linear-gradient(90deg, #444, #555, #444);
+    border-radius: 4px;
+  }
+  .leg-1 { left: 15%; } .leg-2 { left: 40%; } .leg-3 { left: 65%; } .leg-4 { left: 88%; }
+
+  .conveyor-wheel {
+    position: absolute;
+    bottom: 52px;
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #666, #444);
+    border: 4px solid #555;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+    animation: spin-wheel 1.5s linear infinite;
+  }
+  .conveyor-wheel::after {
+    content: ''; position: absolute;
+    top: 50%; left: 50%;
+    width: 16px; height: 16px;
+    background: #777; border-radius: 50%;
+    transform: translate(-50%,-50%);
+  }
+  .wheel-left { left: 2%; } .wheel-right { right: 2%; }
+  @keyframes spin-wheel { to { transform: rotate(360deg); } }
+
+  .warning-stripe {
+    position: absolute;
+    bottom: 60px; height: 8px; width: 100%;
+    background: repeating-linear-gradient(-45deg, var(--yellow), var(--yellow) 10px, var(--dark) 10px, var(--dark) 20px);
+    opacity: 0.25;
+    z-index: 5;
+  }
+
+  .floor {
+    position: absolute; bottom: 0; width: 100%; height: 55px;
+    background: linear-gradient(0deg, #181828, #222240);
+    z-index: 4;
+  }
+  .floor::before { content: ''; position: absolute; top: 0; width: 100%; height: 2px; background: rgba(255,255,255,0.04); }
+
+  /* ── Toys on belt ── */
+  .toy {
+    position: absolute;
+    bottom: 112px;
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    z-index: 15;
+    cursor: pointer;
+    filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5));
+    transition: filter 0.1s;
+    will-change: left;
+  }
+  .toy:hover {
+    filter: drop-shadow(0 0 16px rgba(255,210,63,0.8)) drop-shadow(0 4px 10px rgba(0,0,0,0.5));
+  }
+  .toy.golden {
+    animation: golden-glow 0.4s ease-in-out infinite alternate;
+  }
+  @keyframes golden-glow {
+    0% { filter: drop-shadow(0 0 8px rgba(255,210,63,0.6)) brightness(1.1); }
+    100% { filter: drop-shadow(0 0 20px rgba(255,210,63,1)) brightness(1.3); }
+  }
+  .toy.bomb { animation: bomb-pulse 0.3s ease-in-out infinite alternate; }
+  @keyframes bomb-pulse {
+    0% { filter: drop-shadow(0 0 6px rgba(232,69,60,0.5)); }
+    100% { filter: drop-shadow(0 0 14px rgba(232,69,60,0.9)); }
+  }
+
+  /* ── Capture pop ── */
+  .capture-pop {
+    position: absolute;
+    font-family: 'Baloo 2', cursive;
+    font-weight: 800;
+    pointer-events: none;
+    z-index: 30;
+    animation: pop-up 0.8s ease-out forwards;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  }
+  @keyframes pop-up {
+    0% { opacity: 1; transform: translateY(0) scale(0.8); }
+    50% { transform: translateY(-40px) scale(1.2); }
+    100% { opacity: 0; transform: translateY(-70px) scale(0.9); }
+  }
+
+  /* ── Sparkle ── */
+  .sparkle {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 25;
+    animation: sparkle-fly 0.6s ease-out forwards;
+  }
+  @keyframes sparkle-fly {
+    0% { opacity: 1; transform: scale(1) translate(0,0); }
+    100% { opacity: 0; transform: scale(0) translate(var(--sx), var(--sy)); }
+  }
+
+  /* ── Game Over Overlay ── */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(8px);
+    z-index: 200;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+  .overlay.active { display: flex; }
+  .overlay h2 {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(2.5rem, 7vw, 4.5rem);
+    font-weight: 800;
+    color: var(--red);
+    text-shadow: 3px 3px 0 rgba(0,0,0,0.4);
+  }
+  .overlay .final-score {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(1.2rem, 3vw, 2rem);
+    color: var(--yellow);
+  }
+  .overlay .final-money {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(1rem, 2.5vw, 1.6rem);
+    color: var(--green);
+  }
+  .play-btn {
+    margin-top: 12px;
+    padding: 14px 48px;
+    border: none;
+    border-radius: 50px;
+    font-family: 'Baloo 2', cursive;
+    font-weight: 800;
+    font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+    color: #fff;
+    background: linear-gradient(135deg, var(--green), #1a9d8b);
+    cursor: pointer;
+    box-shadow: 0 6px 24px rgba(46,196,182,0.4);
+    transition: all 0.15s;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .play-btn:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 10px 30px rgba(46,196,182,0.5); }
+  .play-btn:active { transform: translateY(1px); }
+
+  /* ── Start overlay ── */
+  .start-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.88);
+    backdrop-filter: blur(10px);
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  .start-overlay.hidden { display: none; }
+  .start-overlay h2 {
+    font-family: 'Baloo 2', cursive;
+    font-size: clamp(2.8rem, 8vw, 5rem);
+    font-weight: 800;
+    color: var(--yellow);
+    text-shadow: 4px 4px 0 var(--red), 8px 8px 0 rgba(0,0,0,0.3);
+  }
+  .start-overlay .start-subtitle {
+    color: rgba(255,255,255,0.5);
+    font-size: clamp(0.85rem, 2vw, 1.1rem);
+    max-width: 400px;
+    text-align: center;
+    line-height: 1.5;
+  }
+  .start-overlay .rules {
+    display: flex;
+    gap: 20px;
+    margin: 10px 0;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .rule-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 14px 18px;
+    text-align: center;
+    width: 120px;
+  }
+  .rule-card .rule-icon { font-size: 1.8rem; }
+  .rule-card .rule-text { color: rgba(255,255,255,0.6); font-size: 0.75rem; margin-top: 6px; line-height: 1.3; }
+  .rule-card .rule-val {
+    font-family: 'Baloo 2', cursive;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-top: 2px;
+  }
+
+  /* ── Level up banner ── */
+  .level-up-banner {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 180;
+    pointer-events: none;
+    text-align: center;
+    animation: level-up-anim 1.8s ease-out forwards;
+  }
+  .level-up-banner .lu-title {
+    font-family: 'Baloo 2', cursive;
+    font-weight: 800;
+    font-size: clamp(2.5rem, 7vw, 4.5rem);
+    color: var(--yellow);
+    text-shadow: 3px 3px 0 var(--red), 6px 6px 0 rgba(0,0,0,0.4);
+    white-space: nowrap;
+  }
+  .level-up-banner .lu-sub {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: clamp(1rem, 2.5vw, 1.5rem);
+    color: rgba(255,255,255,0.7);
+    margin-top: -4px;
+  }
+  @keyframes level-up-anim {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
+    15% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+    30% { transform: translate(-50%, -50%) scale(1); }
+    75% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -55%) scale(1.1); }
+  }
+
+  /* ── Level progress bar in HUD ── */
+  .level-progress-wrap {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .level-progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.6rem;
+    color: rgba(255,255,255,0.35);
+  }
+  .level-progress-outer {
+    width: 100%;
+    height: 6px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .level-progress-inner {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--purple), var(--pink));
+    border-radius: 3px;
+    transition: width 0.3s;
+  }
+  .level-name {
+    font-family: 'Baloo 2', cursive;
+    font-weight: 700;
+    font-size: 0.75rem;
+    text-align: center;
+    margin-top: 2px;
+  }
+
+  /* ── Miss flash ── */
+  .miss-flash {
+    position: absolute;
+    inset: 0;
+    border: 6px solid var(--red);
+    border-radius: 0;
+    z-index: 50;
+    pointer-events: none;
+    opacity: 0;
+    animation: miss-blink 0.4s ease-out;
+  }
+  @keyframes miss-blink {
+    0% { opacity: 0.7; }
+    100% { opacity: 0; }
+  }
+
+  /* ── Music toggle ── */
+  .music-toggle {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255,255,255,0.08);
+    border-radius: 30px;
+    padding: 8px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .music-toggle:hover { background: rgba(0,0,0,0.7); border-color: rgba(255,255,255,0.15); }
+  .music-toggle .mt-icon { font-size: 1.3rem; }
+  .music-toggle .mt-label {
+    color: rgba(255,255,255,0.5);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .music-toggle.active .mt-label { color: var(--green); }
+  .music-toggle .mt-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 16px;
+  }
+  .music-toggle .mt-bar {
+    width: 3px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 2px;
+    transition: background 0.2s;
+  }
+  .music-toggle.active .mt-bar { background: var(--green); }
+  .music-toggle.active .mt-bar:nth-child(1) { height: 6px; animation: bar-dance 0.6s ease-in-out infinite alternate; }
+  .music-toggle.active .mt-bar:nth-child(2) { height: 12px; animation: bar-dance 0.5s ease-in-out infinite alternate 0.1s; }
+  .music-toggle.active .mt-bar:nth-child(3) { height: 8px; animation: bar-dance 0.7s ease-in-out infinite alternate 0.2s; }
+  .music-toggle.active .mt-bar:nth-child(4) { height: 14px; animation: bar-dance 0.4s ease-in-out infinite alternate 0.15s; }
+  .music-toggle.active .mt-bar:nth-child(5) { height: 5px; animation: bar-dance 0.55s ease-in-out infinite alternate 0.05s; }
+  @keyframes bar-dance {
+    0% { height: 3px; }
+    100% { height: 16px; }
+  }
+
+  @media (max-width: 600px) {
+    .music-toggle { padding: 6px 14px; bottom: 14px; }
+    .hud { left: 10px; top: 10px; gap: 4px; }
+    .hud-card { padding: 6px 10px; min-width: auto; gap: 6px; border-radius: 10px; }
+    .hud-icon { font-size: 1.1rem; }
+    .hud-value { font-size: 1rem; }
+    .hud-label { font-size: 0.55rem; }
+    .combo-bar-wrap { right: 10px; top: 10px; }
+    .combo-bar-outer { width: 90px; }
+    .level-badge { padding: 6px 10px; }
+    .level-value { font-size: 1rem; }
+    .machines-row { gap: 8px; bottom: 200px; }
+    .machine-deco { width: 50px !important; height: 65px !important; border-radius: 10px 10px 4px 4px; }
+    .machine-deco .m-icon { font-size: 1.2rem !important; }
+    .machine-deco .m-name { font-size: 0.45rem !important; }
+    .rule-card { width: 90px; padding: 10px 12px; }
+    .pipe { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="factory" id="factory">
+  <div class="stars" id="stars"></div>
+
+  <div class="chimney">
+    <div class="smoke"></div><div class="smoke"></div><div class="smoke"></div>
+    <div class="chimney-base"></div>
+  </div>
+
+  <div class="gear gear-1"></div>
+  <div class="gear gear-2"></div>
+  <div class="gear gear-3"></div>
+  <div class="pipe pipe-1"></div>
+  <div class="pipe pipe-2"></div>
+
+  <div class="header">
+    <h1>🏭 Toy Factory</h1>
+    <p>Catch the toys before they escape!</p>
+  </div>
+
+  <!-- HUD -->
+  <div class="hud">
+    <div class="hud-card">
+      <span class="hud-icon">🏆</span>
+      <div class="hud-info">
+        <span class="hud-label">Points</span>
+        <span class="hud-value" id="moneyVal">0</span>
+      </div>
+    </div>
+    <div class="hud-card">
+      <span class="hud-icon">⭐</span>
+      <div class="hud-info">
+        <span class="hud-label">Score</span>
+        <span class="hud-value" id="scoreVal">0</span>
+      </div>
+    </div>
+    <div class="hud-card">
+      <span class="hud-icon">❤️</span>
+      <div class="hud-info">
+        <span class="hud-label">Lives</span>
+        <span class="hud-value" id="livesVal">5</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Combo / Level -->
+  <div class="combo-bar-wrap">
+    <div class="level-badge">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="level-label">Level</span>
+          <span class="level-value" id="levelVal">1</span>
+        </div>
+        <span class="level-name" id="levelName" style="color:var(--green);">Very Slow</span>
+        <div class="level-progress-wrap" id="levelProgressWrap">
+          <div class="level-progress-outer">
+            <div class="level-progress-inner" id="levelProgressBar"></div>
+          </div>
+          <div class="level-progress-label">
+            <span id="levelProgressText">0 / 100 pts</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <span class="combo-label" id="comboLabel">Combo x1</span>
+    <div class="combo-bar-outer">
+      <div class="combo-bar-inner" id="comboBar"></div>
+    </div>
+  </div>
+
+  <!-- Decorative Machines -->
+  <div class="machines-row">
+    <div class="machine-deco m-bear" id="mach-bear"><div class="m-light"></div><span class="m-icon">🧸</span><span class="m-name">Bear</span></div>
+    <div class="machine-deco m-car" id="mach-car"><div class="m-light"></div><span class="m-icon">🚗</span><span class="m-name">Car</span></div>
+    <div class="machine-deco m-rocket" id="mach-rocket"><div class="m-light"></div><span class="m-icon">🚀</span><span class="m-name">Rocket</span></div>
+    <div class="machine-deco m-duck" id="mach-duck"><div class="m-light"></div><span class="m-icon">🦆</span><span class="m-name">Duck</span></div>
+    <div class="machine-deco m-robot" id="mach-robot"><div class="m-light"></div><span class="m-icon">🤖</span><span class="m-name">Robot</span></div>
+  </div>
+
+  <!-- Conveyor -->
+  <div class="conveyor-area" id="conveyorArea">
+    <div class="warning-stripe"></div>
+    <div class="conveyor-belt"><div class="belt-stripes" id="beltStripes"></div></div>
+    <div class="conveyor-wheel wheel-left"></div>
+    <div class="conveyor-wheel wheel-right"></div>
+    <div class="conveyor-leg leg-1"></div>
+    <div class="conveyor-leg leg-2"></div>
+    <div class="conveyor-leg leg-3"></div>
+    <div class="conveyor-leg leg-4"></div>
+  </div>
+  <div class="floor"></div>
+
+  <!-- Music Toggle -->
+  <div class="music-toggle" id="musicToggle" onclick="toggleMusic()">
+    <span class="mt-icon">🎵</span>
+    <span class="mt-label" id="mtLabel">Music OFF</span>
+    <div class="mt-bars">
+      <div class="mt-bar" style="height:4px"></div>
+      <div class="mt-bar" style="height:8px"></div>
+      <div class="mt-bar" style="height:6px"></div>
+      <div class="mt-bar" style="height:10px"></div>
+      <div class="mt-bar" style="height:5px"></div>
+    </div>
+  </div>
+
+  <!-- Start Overlay -->
+  <div class="start-overlay" id="startOverlay">
+    <h2>🏭 Toy Factory</h2>
+    <p class="start-subtitle">Toys are rolling off the belt — click them to earn points before they escape!</p>
+    <div class="rules">
+      <div class="rule-card">
+        <div class="rule-icon">🧸</div>
+        <div class="rule-text">Click toys!</div>
+        <div class="rule-val" style="color:var(--yellow)">2–10 pts</div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-icon">✨</div>
+        <div class="rule-text">Golden Toy</div>
+        <div class="rule-val" style="color:var(--yellow)">25+ pts</div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-icon">💣</div>
+        <div class="rule-text">Avoid Bombs</div>
+        <div class="rule-val" style="color:var(--red)">-1 Life!</div>
+      </div>
+    </div>
+    <p class="start-subtitle" style="margin-top:4px;font-size:0.8rem;color:rgba(255,255,255,0.35);">
+      5 Levels: Very Slow → Slow → Medium → Fast → Very Fast
+    </p>
+    <button class="play-btn" onclick="startGame()">Start Game</button>
+  </div>
+
+  <!-- Game Over -->
+  <div class="overlay" id="gameOverOverlay">
+    <h2>Game Over!</h2>
+    <div class="final-score" id="finalScore"></div>
+    <div class="final-money" id="finalMoney"></div>
+    <button class="play-btn" onclick="startGame()">Play Again</button>
+  </div>
+</div>
+
+<script>
+  // ── Config ──
+  const TOYS = [
+    { emoji: '🧸', name: 'bear', value: 3 },
+    { emoji: '🚗', name: 'car', value: 5 },
+    { emoji: '🚀', name: 'rocket', value: 8 },
+    { emoji: '🦆', name: 'duck', value: 2 },
+    { emoji: '🤖', name: 'robot', value: 10 },
+  ];
+  const SPARKLE_COLORS = ['#FFD23F','#FF6B9D','#3A86FF','#2EC4B6','#9B5DE5','#FF8C42','#fff'];
+
+  // ── 5 LEVELS ──
+  // scoreThreshold = score needed to REACH this level (cumulative)
+  const LEVELS = [
+    { level: 1, name: 'Very Slow', color: 'var(--green)',   spawnInterval: 3200, beltSpeed: 1.8,  jitter: 800, bombChance: 0.05, goldenChance: 0.06, scoreToNext: 80   },
+    { level: 2, name: 'Slow',      color: 'var(--blue)',    spawnInterval: 2400, beltSpeed: 2.8,  jitter: 600, bombChance: 0.08, goldenChance: 0.07, scoreToNext: 200  },
+    { level: 3, name: 'Medium',    color: 'var(--yellow)',  spawnInterval: 1600, beltSpeed: 4.0,  jitter: 500, bombChance: 0.10, goldenChance: 0.08, scoreToNext: 400  },
+    { level: 4, name: 'Fast',      color: 'var(--orange)',  spawnInterval: 1000, beltSpeed: 5.5,  jitter: 400, bombChance: 0.13, goldenChance: 0.09, scoreToNext: 700  },
+    { level: 5, name: 'Very Fast', color: 'var(--red)',     spawnInterval: 600,  beltSpeed: 7.5,  jitter: 300, bombChance: 0.15, goldenChance: 0.10, scoreToNext: null  },
+  ];
+
+  // ── State ──
+  let game = {};
+  let spawnTimer = null;
+  let activeToys = [];
+
+  function getLevelConfig() {
+    return LEVELS[game.level - 1];
+  }
+
+  function resetState() {
+    game = {
+      money: 0,
+      score: 0,
+      lives: 5,
+      combo: 0,
+      comboTimer: null,
+      level: 1,
+      running: false,
+    };
+  }
+
+  // ── Init cosmetics ──
+  (function() {
+    const stars = document.getElementById('stars');
+    for (let i = 0; i < 50; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      s.style.left = Math.random()*100+'%';
+      s.style.top = Math.random()*100+'%';
+      s.style.animationDelay = Math.random()*3+'s';
+      s.style.width = s.style.height = (1+Math.random()*2.5)+'px';
+      stars.appendChild(s);
+    }
+    const belt = document.getElementById('beltStripes');
+    for (let i = 0; i < 80; i++) {
+      const s = document.createElement('div');
+      s.className = 'belt-stripe';
+      belt.appendChild(s);
+    }
+  })();
+
+  // ── UI update ──
+  function updateHUD() {
+    const cfg = getLevelConfig();
+    document.getElementById('moneyVal').textContent = game.money + ' pts';
+    document.getElementById('scoreVal').textContent = game.score;
+    document.getElementById('livesVal').textContent = game.lives;
+    document.getElementById('levelVal').textContent = game.level;
+    document.getElementById('levelName').textContent = cfg.name;
+    document.getElementById('levelName').style.color = cfg.color;
+
+    const comboMult = Math.min(1 + Math.floor(game.combo / 3), 10);
+    document.getElementById('comboLabel').textContent = 'Combo x' + comboMult;
+    document.getElementById('comboBar').style.width = Math.min((game.combo % 3) / 3 * 100, 100) + '%';
+
+    // Level progress
+    if (cfg.scoreToNext !== null) {
+      const prevThreshold = game.level > 1 ? LEVELS[game.level - 2].scoreToNext : 0;
+      const needed = cfg.scoreToNext - prevThreshold;
+      const progress = game.score - prevThreshold;
+      const pct = Math.min(Math.max(progress / needed * 100, 0), 100);
+      document.getElementById('levelProgressBar').style.width = pct + '%';
+      document.getElementById('levelProgressText').textContent = game.score + ' / ' + cfg.scoreToNext + ' pts';
+      document.getElementById('levelProgressWrap').style.display = '';
+    } else {
+      document.getElementById('levelProgressBar').style.width = '100%';
+      document.getElementById('levelProgressText').textContent = 'MAX LEVEL!';
+    }
+
+    // Belt animation speed scales with level
+    const beltDur = Math.max(0.6, 3.5 - (cfg.beltSpeed - 1.8) * 0.4);
+    document.getElementById('beltStripes').style.animationDuration = beltDur + 's';
+  }
+
+  // ── Level check ──
+  function checkLevelUp() {
+    if (game.level >= 5) return;
+    const cfg = getLevelConfig();
+    if (cfg.scoreToNext !== null && game.score >= cfg.scoreToNext) {
+      game.level++;
+      showLevelUpBanner();
+      sfx.levelUp();
+      updateHUD();
+    }
+  }
+
+  function showLevelUpBanner() {
+    const cfg = getLevelConfig();
+    const banner = document.createElement('div');
+    banner.className = 'level-up-banner';
+    banner.innerHTML = `
+      <div class="lu-title" style="color:${cfg.color}">⚡ LEVEL ${game.level} ⚡</div>
+      <div class="lu-sub">${cfg.name}</div>
+    `;
+    document.getElementById('factory').appendChild(banner);
+    banner.addEventListener('animationend', () => banner.remove());
+
+    // Big sparkle burst in center
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight / 2;
+    createSparkles(cx, cy, 20);
+  }
+
+  // ── Start ──
+  function startGame() {
+    resetState();
+    game.running = true;
+    activeToys.forEach(t => t.el && t.el.remove());
+    activeToys = [];
+
+    document.getElementById('startOverlay').classList.add('hidden');
+    document.getElementById('gameOverOverlay').classList.remove('active');
+    updateHUD();
+    scheduleSpawn();
+  }
+
+  // ── Spawn ──
+  function scheduleSpawn() {
+    if (!game.running) return;
+    const cfg = getLevelConfig();
+    const jitter = (Math.random() - 0.5) * cfg.jitter;
+    spawnTimer = setTimeout(() => {
+      spawnToy();
+      scheduleSpawn();
+    }, cfg.spawnInterval + jitter);
+  }
+
+  function spawnToy() {
+    if (!game.running) return;
+    const cfg = getLevelConfig();
+
+    const isGolden = Math.random() < cfg.goldenChance;
+    const isBomb = !isGolden && Math.random() < cfg.bombChance;
+
+    let toyData;
+    if (isBomb) {
+      toyData = { emoji: '💣', name: 'bomb', value: 0, isBomb: true, isGolden: false };
+    } else {
+      const base = TOYS[Math.floor(Math.random() * TOYS.length)];
+      toyData = { ...base, isBomb: false, isGolden };
+    }
+
+    const el = document.createElement('div');
+    el.className = 'toy';
+    el.textContent = toyData.emoji;
+    if (toyData.isGolden) el.classList.add('golden');
+    if (toyData.isBomb) el.classList.add('bomb');
+
+    const area = document.getElementById('conveyorArea');
+    area.appendChild(el);
+
+    // Animate machine
+    if (!toyData.isBomb) {
+      const mach = document.getElementById('mach-' + toyData.name);
+      if (mach) {
+        mach.classList.remove('dropping');
+        void mach.offsetWidth;
+        mach.classList.add('dropping');
+        setTimeout(() => mach.classList.remove('dropping'), 500);
+      }
+    }
+
+    const toyObj = {
+      el,
+      data: toyData,
+      x: -60,
+      speed: cfg.beltSpeed + Math.random() * 1.0,
+      alive: true,
+    };
+
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      captureToy(toyObj, e.clientX, e.clientY);
+    });
+
+    el.style.left = toyObj.x + 'px';
+    activeToys.push(toyObj);
+  }
+
+  // ── Capture ──
+  function captureToy(toyObj, cx, cy) {
+    if (!toyObj.alive || !game.running) return;
+    toyObj.alive = false;
+
+    if (toyObj.data.isBomb) {
+      game.lives--;
+      game.combo = 0;
+      createPop(cx, cy, '-1 ❤️', 'var(--red)', 1.6);
+      flashMiss();
+      sfx.bomb();
+      toyObj.el.style.transition = 'transform 0.2s, opacity 0.2s';
+      toyObj.el.style.transform = 'scale(2)';
+      toyObj.el.style.opacity = '0';
+      setTimeout(() => toyObj.el.remove(), 300);
+      updateHUD();
+      if (game.lives <= 0) endGame();
+      return;
+    }
+
+    game.combo++;
+    const comboMult = Math.min(1 + Math.floor(game.combo / 3), 10);
+    let baseVal = toyObj.data.value;
+    if (toyObj.data.isGolden) baseVal = 25 + Math.floor(Math.random() * 15);
+    const earned = baseVal * comboMult;
+    game.money += earned;
+    game.score += earned;
+
+    checkLevelUp();
+
+    createPop(cx, cy, '+' + earned + ' pts', toyObj.data.isGolden ? 'var(--yellow)' : 'var(--green)', toyObj.data.isGolden ? 2 : 1.3);
+    if (toyObj.data.isGolden) sfx.golden(); else sfx.capture();
+    if (comboMult >= 3) createPop(cx, cy - 30, 'x' + comboMult + '!', 'var(--pink)', 1.1);
+    createSparkles(cx, cy, toyObj.data.isGolden ? 16 : 8);
+
+    toyObj.el.style.transition = 'transform 0.15s, opacity 0.15s';
+    toyObj.el.style.transform = 'scale(1.8)';
+    toyObj.el.style.opacity = '0';
+    setTimeout(() => toyObj.el.remove(), 200);
+
+    clearTimeout(game.comboTimer);
+    game.comboTimer = setTimeout(() => { game.combo = 0; updateHUD(); }, 2500);
+
+    updateHUD();
+  }
+
+  // ── Game loop ──
+  let lastTime = 0;
+  function gameLoop(timestamp) {
+    if (!game.running) { lastTime = 0; requestAnimationFrame(gameLoop); return; }
+    const dt = lastTime ? (timestamp - lastTime) / 16.67 : 1;
+    lastTime = timestamp;
+
+    const vw = window.innerWidth;
+    for (let i = activeToys.length - 1; i >= 0; i--) {
+      const t = activeToys[i];
+      if (!t.alive && !t.el.parentNode) { activeToys.splice(i, 1); continue; }
+      if (!t.alive) continue;
+
+      // Use current level speed for already-spawned toys too
+      const cfg = getLevelConfig();
+      t.speed = cfg.beltSpeed + (t.speed - Math.floor(t.speed));  // keep fractional jitter
+      t.x += t.speed * dt;
+      t.el.style.left = t.x + 'px';
+
+      if (t.x > vw + 60) {
+        t.alive = false;
+        t.el.remove();
+        activeToys.splice(i, 1);
+
+        if (!t.data.isBomb) {
+          game.lives--;
+          game.combo = 0;
+          flashMiss();
+          updateHUD();
+          if (game.lives <= 0) endGame();
+        }
+      }
+    }
+    requestAnimationFrame(gameLoop);
+  }
+  requestAnimationFrame(gameLoop);
+
+  // ── End game ──
+  function endGame() {
+    game.running = false;
+    clearTimeout(spawnTimer);
+    stopMusic();
+    // Game over sound
+    initAudio();
+    if (audioCtx && audioCtx.state !== 'suspended') {
+      const t = audioCtx.currentTime;
+      const sad = [NOTE.E4, NOTE.D4, NOTE.C4, NOTE.B3];
+      sad.forEach((f, i) => {
+        playNote(f, t + i * 0.2, 0.35, 0.12, 'triangle', audioCtx.destination);
+      });
+    }
+    document.getElementById('finalScore').textContent = 'Score: ' + game.score;
+    document.getElementById('finalMoney').textContent = 'Points Earned: ' + game.money + '  •  Reached Level ' + game.level + ' (' + getLevelConfig().name + ')';
+    document.getElementById('gameOverOverlay').classList.add('active');
+  }
+
+  // ── Effects ──
+  function createPop(x, y, text, color, size) {
+    const el = document.createElement('div');
+    el.className = 'capture-pop';
+    el.textContent = text;
+    el.style.left = x - 30 + 'px';
+    el.style.top = y - 20 + 'px';
+    el.style.color = color;
+    el.style.fontSize = size + 'rem';
+    document.body.appendChild(el);
+    el.addEventListener('animationend', () => el.remove());
+  }
+
+  function createSparkles(cx, cy, count) {
+    for (let i = 0; i < count; i++) {
+      const s = document.createElement('div');
+      s.className = 'sparkle';
+      const angle = (Math.PI * 2 / count) * i + Math.random() * 0.3;
+      const dist = 30 + Math.random() * 50;
+      s.style.left = cx + 'px';
+      s.style.top = cy + 'px';
+      s.style.background = SPARKLE_COLORS[Math.floor(Math.random() * SPARKLE_COLORS.length)];
+      s.style.setProperty('--sx', Math.cos(angle) * dist + 'px');
+      s.style.setProperty('--sy', Math.sin(angle) * dist + 'px');
+      s.style.width = s.style.height = (3 + Math.random() * 6) + 'px';
+      document.body.appendChild(s);
+      s.addEventListener('animationend', () => s.remove());
+    }
+  }
+
+  function flashMiss() {
+    const f = document.createElement('div');
+    f.className = 'miss-flash';
+    document.getElementById('factory').appendChild(f);
+    f.addEventListener('animationend', () => f.remove());
+    sfx.miss();
+  }
+
+  // ══════════════════════════════════════════
+  // ── PROCEDURAL MUSIC ENGINE (Web Audio) ──
+  // ══════════════════════════════════════════
+
+  let audioCtx = null;
+  let musicPlaying = false;
+  let musicMasterGain = null;
+  let musicScheduler = null;
+  let nextNoteTime = 0;
+  let currentStep = 0;
+  const STEPS = 32; // 2 bars of 16 steps
+
+  // Note frequencies
+  const NOTE = {
+    C3:130.81, D3:146.83, E3:164.81, F3:174.61, G3:196.00, A3:220.00, B3:246.94,
+    C4:261.63, D4:293.66, E4:329.63, F4:349.23, G4:392.00, A4:440.00, B4:493.88,
+    C5:523.25, D5:587.33, E5:659.26, G5:783.99,
+  };
+
+  // ── Melody pattern (playful, bouncy toy factory tune) ──
+  // Each entry: [noteFreq or null for rest, duration in steps]
+  const MELODY = [
+    NOTE.E4, NOTE.G4, NOTE.C5, NOTE.B4,  NOTE.A4, null,   NOTE.G4, NOTE.E4,
+    NOTE.F4, NOTE.A4, NOTE.G4, NOTE.E4,  NOTE.D4, NOTE.E4, NOTE.G4, null,
+    NOTE.E4, NOTE.G4, NOTE.C5, NOTE.D5,  NOTE.E5, null,   NOTE.D5, NOTE.C5,
+    NOTE.A4, NOTE.G4, NOTE.F4, NOTE.E4,  NOTE.D4, null,   NOTE.C4, null,
+  ];
+
+  // ── Bass pattern ──
+  const BASS = [
+    NOTE.C3, null, null, NOTE.C3,  NOTE.G3, null, null, null,
+    NOTE.F3, null, null, NOTE.F3,  NOTE.G3, null, null, null,
+    NOTE.C3, null, null, NOTE.C3,  NOTE.E3, null, null, null,
+    NOTE.F3, null, NOTE.G3, null,  NOTE.G3, null, NOTE.C3, null,
+  ];
+
+  // ── Arpeggio sparkle layer ──
+  const ARPS = [
+    null, null, NOTE.C5, null,  null, null, NOTE.E5, null,
+    null, null, NOTE.A4, null,  null, null, NOTE.G4, null,
+    null, null, NOTE.C5, null,  null, null, NOTE.G5, null,
+    null, null, NOTE.A4, null,  null, NOTE.E5, null, null,
+  ];
+
+  // ── Drum hits: K=kick, S=snare, H=hihat ──
+  const DRUMS = [
+    'K','H','H','H', 'S','H','K','H',
+    'K','H','H','K', 'S','H','H','H',
+    'K','H','H','H', 'S','H','K','H',
+    'K','H','K','H', 'S','H','H','S',
+  ];
+
+  function initAudio() {
+    if (audioCtx) return;
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    musicMasterGain = audioCtx.createGain();
+    musicMasterGain.gain.value = 0.35;
+    musicMasterGain.connect(audioCtx.destination);
+  }
+
+  function getBPM() {
+    if (!game.running) return 128;
+    const bpms = [110, 120, 132, 148, 168]; // per level
+    return bpms[Math.min(game.level - 1, 4)];
+  }
+
+  function getStepDuration() {
+    return 60 / getBPM() / 4; // 16th note duration
+  }
+
+  // ── Synth: square wave with envelope ──
+  function playNote(freq, time, duration, volume, type, dest) {
+    if (!freq || !audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type || 'square';
+    osc.frequency.setValueAtTime(freq, time);
+    gain.gain.setValueAtTime(0, time);
+    gain.gain.linearRampToValueAtTime(volume || 0.12, time + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + duration * 0.9);
+    osc.connect(gain);
+    gain.connect(dest || musicMasterGain);
+    osc.start(time);
+    osc.stop(time + duration);
+  }
+
+  // ── Bass: triangle wave, lower, fatter ──
+  function playBass(freq, time, duration) {
+    if (!freq || !audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, time);
+    gain.gain.setValueAtTime(0.18, time);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + duration * 0.85);
+    osc.connect(gain);
+    gain.connect(musicMasterGain);
+    osc.start(time);
+    osc.stop(time + duration);
+  }
+
+  // ── Drums via noise + oscillators ──
+  function playKick(time) {
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(150, time);
+    osc.frequency.exponentialRampToValueAtTime(40, time + 0.12);
+    gain.gain.setValueAtTime(0.35, time);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.2);
+    osc.connect(gain);
+    gain.connect(musicMasterGain);
+    osc.start(time);
+    osc.stop(time + 0.25);
+  }
+
+  function playSnare(time) {
+    if (!audioCtx) return;
+    // Noise burst
+    const bufferSize = audioCtx.sampleRate * 0.08;
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buffer;
+    const noiseGain = audioCtx.createGain();
+    noiseGain.gain.setValueAtTime(0.18, time);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, time + 0.08);
+    // Tone body
+    const osc = audioCtx.createOscillator();
+    const oscGain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(180, time);
+    oscGain.gain.setValueAtTime(0.15, time);
+    oscGain.gain.exponentialRampToValueAtTime(0.001, time + 0.06);
+    noise.connect(noiseGain); noiseGain.connect(musicMasterGain);
+    osc.connect(oscGain); oscGain.connect(musicMasterGain);
+    noise.start(time); osc.start(time);
+    osc.stop(time + 0.1);
+  }
+
+  function playHihat(time) {
+    if (!audioCtx) return;
+    const bufferSize = audioCtx.sampleRate * 0.03;
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buffer;
+    const hp = audioCtx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 7000;
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.06, time);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.03);
+    noise.connect(hp); hp.connect(gain); gain.connect(musicMasterGain);
+    noise.start(time);
+  }
+
+  // ── Scheduler (lookahead) ──
+  function scheduleMusic() {
+    if (!musicPlaying || !audioCtx) return;
+    const lookahead = 0.15; // seconds
+    while (nextNoteTime < audioCtx.currentTime + lookahead) {
+      const step = currentStep % STEPS;
+      const dur = getStepDuration();
+
+      // Melody
+      playNote(MELODY[step], nextNoteTime, dur * 1.8, 0.1, 'square');
+      // Arp sparkle
+      playNote(ARPS[step], nextNoteTime, dur * 0.8, 0.04, 'sine');
+      // Bass
+      playBass(BASS[step], nextNoteTime, dur * 1.5);
+      // Drums
+      const d = DRUMS[step];
+      if (d === 'K') playKick(nextNoteTime);
+      else if (d === 'S') playSnare(nextNoteTime);
+      else if (d === 'H') playHihat(nextNoteTime);
+
+      nextNoteTime += dur;
+      currentStep++;
+    }
+    musicScheduler = setTimeout(scheduleMusic, 50);
+  }
+
+  function startMusic() {
+    initAudio();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    musicPlaying = true;
+    nextNoteTime = audioCtx.currentTime + 0.05;
+    currentStep = 0;
+    scheduleMusic();
+    document.getElementById('musicToggle').classList.add('active');
+    document.getElementById('mtLabel').textContent = 'Music ON';
+  }
+
+  function stopMusic() {
+    musicPlaying = false;
+    clearTimeout(musicScheduler);
+    document.getElementById('musicToggle').classList.remove('active');
+    document.getElementById('mtLabel').textContent = 'Music OFF';
+  }
+
+  function toggleMusic() {
+    if (musicPlaying) stopMusic();
+    else startMusic();
+  }
+
+  // ══════════════════════════════════
+  // ── SOUND EFFECTS ──
+  // ══════════════════════════════════
+
+  const sfx = {
+    capture() {
+      initAudio();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const t = audioCtx.currentTime;
+      // Bright "ding" — two stacked sines
+      playNote(NOTE.E5, t, 0.15, 0.13, 'sine', audioCtx.destination);
+      playNote(NOTE.C5, t, 0.12, 0.08, 'sine', audioCtx.destination);
+    },
+    golden() {
+      initAudio();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const t = audioCtx.currentTime;
+      // Magical ascending arpeggio
+      playNote(NOTE.C5, t,       0.1, 0.12, 'sine', audioCtx.destination);
+      playNote(NOTE.E5, t+0.08,  0.1, 0.12, 'sine', audioCtx.destination);
+      playNote(NOTE.G5, t+0.16,  0.2, 0.15, 'sine', audioCtx.destination);
+    },
+    bomb() {
+      initAudio();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const t = audioCtx.currentTime;
+      // Low boom
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(200, t);
+      osc.frequency.exponentialRampToValueAtTime(30, t + 0.3);
+      gain.gain.setValueAtTime(0.25, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(t); osc.stop(t + 0.4);
+      // Noise crunch
+      const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.15, audioCtx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+      const n = audioCtx.createBufferSource();
+      n.buffer = buf;
+      const ng = audioCtx.createGain();
+      ng.gain.setValueAtTime(0.15, t);
+      ng.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+      n.connect(ng); ng.connect(audioCtx.destination);
+      n.start(t);
+    },
+    miss() {
+      initAudio();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const t = audioCtx.currentTime;
+      // Sad descending tone
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(440, t);
+      osc.frequency.exponentialRampToValueAtTime(220, t + 0.25);
+      gain.gain.setValueAtTime(0.12, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(t); osc.stop(t + 0.35);
+    },
+    levelUp() {
+      initAudio();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const t = audioCtx.currentTime;
+      // Triumphant fanfare
+      const notes = [NOTE.C4, NOTE.E4, NOTE.G4, NOTE.C5, NOTE.E5];
+      notes.forEach((f, i) => {
+        playNote(f, t + i * 0.1, 0.2, 0.14, 'square', audioCtx.destination);
+        playNote(f, t + i * 0.1, 0.25, 0.08, 'sine', audioCtx.destination);
+      });
+    },
+  };
+</script>
+</body>
+</html>

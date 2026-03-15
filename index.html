@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toy Sprint — Home</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ── Hero ── */
+    .hero {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: calc(100vh - 80px);
+      padding: 60px 24px 40px;
+    }
+
+    .hero-title {
+      font-family: 'Baloo 2', cursive;
+      font-weight: 800;
+      font-size: clamp(3rem, 9vw, 6rem);
+      color: var(--yellow);
+      text-shadow: 4px 4px 0 var(--red), 8px 8px 0 rgba(0,0,0,0.3);
+      line-height: 1.1;
+    }
+
+    .hero-emoji {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      display: block;
+      margin-bottom: 12px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+
+    .hero-subtitle {
+      color: rgba(255,255,255,0.5);
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      max-width: 520px;
+      margin: 16px auto 36px;
+      line-height: 1.6;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* ── Features ── */
+    .features {
+      position: relative;
+      z-index: 1;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+    }
+
+    .feature-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 20px;
+      padding: 32px 24px;
+      text-align: center;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255,255,255,0.12);
+    }
+
+    .feature-icon {
+      font-size: 2.8rem;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .feature-title {
+      font-family: 'Baloo 2', cursive;
+      font-weight: 700;
+      font-size: 1.3rem;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .feature-desc {
+      color: rgba(255,255,255,0.4);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    /* ── Stats ── */
+    .stats-row {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      gap: clamp(24px, 5vw, 60px);
+      flex-wrap: wrap;
+      padding: 40px 24px 60px;
+    }
+
+    .stat-block {
+      text-align: center;
+    }
+
+    .stat-num {
+      font-family: 'Baloo 2', cursive;
+      font-weight: 800;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      line-height: 1;
+    }
+
+    .stat-label {
+      color: rgba(255,255,255,0.35);
+      font-size: 0.85rem;
+      margin-top: 4px;
+    }
+
+    /* ── CTA ── */
+    .cta-section {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 40px 24px 80px;
+    }
+
+    .cta-section h2 {
+      font-family: 'Baloo 2', cursive;
+      font-weight: 800;
+      font-size: clamp(1.6rem, 4vw, 2.5rem);
+      color: #fff;
+      margin-bottom: 16px;
+    }
+
+    .cta-section p {
+      color: rgba(255,255,255,0.4);
+      font-size: 1rem;
+      margin-bottom: 24px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Starfield -->
+  <div class="starfield" id="starfield"></div>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <a href="index.html" class="nav-logo">� Toy Sprint</a>
+    <div class="nav-hamburger" onclick="document.querySelector('.nav-links').classList.toggle('open')">
+      <span></span><span></span><span></span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="index.html" class="active">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="play.html">Play Game</a></li>
+    </ul>
+    <a href="play.html" class="nav-play-btn">▶ Play Now</a>
+  </nav>
+
+  <div class="page-content">
+
+    <!-- Hero -->
+    <section class="hero">
+      <span class="hero-emoji">🧸🚗🚀🦆🤖</span>
+      <h1 class="hero-title">Toy Sprint</h1>
+      <p class="hero-subtitle">Toys are rolling off the conveyor belt — click them to earn points before they escape! How fast are your reflexes?</p>
+      <div class="hero-buttons">
+        <a href="play.html" class="btn-primary">▶ Play Now</a>
+        <a href="about.html" class="btn-secondary">Learn More</a>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="features">
+      <div class="features-grid">
+        <div class="feature-card">
+          <span class="feature-icon">🎯</span>
+          <h3 class="feature-title">Click to Capture</h3>
+          <p class="feature-desc">Toys roll along the conveyor belt. Click them before they disappear off-screen to earn points!</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">⚡</span>
+          <h3 class="feature-title">5 Difficulty Levels</h3>
+          <p class="feature-desc">Progress from Very Slow to Very Fast as you score more. The belt speeds up and new challenges appear.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">✨</span>
+          <h3 class="feature-title">Golden Toys</h3>
+          <p class="feature-desc">Rare golden toys appear for massive bonus points. Keep your eyes peeled for that special glow!</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">💣</span>
+          <h3 class="feature-title">Watch for Bombs</h3>
+          <p class="feature-desc">Not everything on the belt is friendly. Click a bomb and you lose a life. Think fast!</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">🔥</span>
+          <h3 class="feature-title">Combo System</h3>
+          <p class="feature-desc">Chain quick captures for combo multipliers up to x10. Speed and accuracy are rewarded!</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">🎵</span>
+          <h3 class="feature-title">Procedural Music</h3>
+          <p class="feature-desc">An original chiptune soundtrack generated in real-time with Web Audio that speeds up with each level.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="stats-row">
+      <div class="stat-block">
+        <div class="stat-num" style="color:var(--yellow);">5</div>
+        <div class="stat-label">Toy Types</div>
+      </div>
+      <div class="stat-block">
+        <div class="stat-num" style="color:var(--green);">5</div>
+        <div class="stat-label">Difficulty Levels</div>
+      </div>
+      <div class="stat-block">
+        <div class="stat-num" style="color:var(--pink);">x10</div>
+        <div class="stat-label">Max Combo</div>
+      </div>
+      <div class="stat-block">
+        <div class="stat-num" style="color:var(--purple);">∞</div>
+        <div class="stat-label">Replayability</div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section">
+      <h2>Ready to Start Catching Toys?</h2>
+      <p>No downloads, no installs — just click and play in your browser.</p>
+      <a href="play.html" class="btn-primary">▶ Start Playing</a>
+    </section>
+
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>� Toy Sprint &copy; 2026 &mdash; Built with ❤️ for Dad's little champ</p>
+  </footer>
+
+  <script>
+    // Generate starfield
+    const sf = document.getElementById('starfield');
+    for (let i = 0; i < 80; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      s.style.left = Math.random()*100+'%';
+      s.style.top = Math.random()*100+'%';
+      s.style.animationDelay = Math.random()*3+'s';
+      s.style.width = s.style.height = (1+Math.random()*2.5)+'px';
+      sf.appendChild(s);
+    }
+  </script>
+</body>
+</html>
